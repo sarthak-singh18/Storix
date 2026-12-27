@@ -1,0 +1,9 @@
+.git
+.idea
+target
+data
+.local-cluster
+frontend/node_modules
+frontend/dist
+.env
+*.log

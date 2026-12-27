@@ -1,0 +1,93 @@
+name: storix
+x-node-environment: &node-environment
+  SPRING_PROFILES_ACTIVE: node
+  STORIX_NODE_DIR: /data/node
+  STORIX_CLUSTER_TOKEN: ${STORIX_CLUSTER_TOKEN:-storix-local-cluster-secret}
+  STORIX_NODE_CAPACITY: ${STORIX_NODE_CAPACITY:-10737418240}
+  STORIX_ADMIN_PASSWORD: ${STORIX_ADMIN_PASSWORD:-storix-local-admin}
+  STORIX_VIEWER_PASSWORD: ${STORIX_VIEWER_PASSWORD:-storix-local-viewer}
+  JAVA_TOOL_OPTIONS: -Xms32m -Xmx192m
+x-node: &node
+  build: .
+  image: storix-engine:local
+  restart: unless-stopped
+  networks: [storage]
+  stop_grace_period: 30s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: storix
+      POSTGRES_USER: storix
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-storix-local-database}
+    volumes: [metadata:/var/lib/postgresql/data]
+    networks: [storage]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U storix -d storix]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  node1:
+    <<: *node
+    environment:
+      <<: *node-environment
+      STORIX_NODE_ID: stx-01
+    volumes: [node1-data:/data/node]
+  node2:
+    <<: *node
+    environment:
+      <<: *node-environment
+      STORIX_NODE_ID: stx-02
+    volumes: [node2-data:/data/node]
+  node3:
+    <<: *node
+    environment:
+      <<: *node-environment
+      STORIX_NODE_ID: stx-03
+    volumes: [node3-data:/data/node]
+  node4:
+    <<: *node
+    environment:
+      <<: *node-environment
+      STORIX_NODE_ID: stx-04
+    volumes: [node4-data:/data/node]
+  backend:
+    build: .
+    image: storix-engine:local
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/storix
+      DATABASE_USER: storix
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-storix-local-database}
+      STORIX_NODES: stx-01=http://node1:8080,stx-02=http://node2:8080,stx-03=http://node3:8080,stx-04=http://node4:8080
+      STORIX_CLUSTER_TOKEN: ${STORIX_CLUSTER_TOKEN:-storix-local-cluster-secret}
+      STORIX_ADMIN_USER: ${STORIX_ADMIN_USER:-admin}
+      STORIX_ADMIN_PASSWORD: ${STORIX_ADMIN_PASSWORD:-storix-local-admin}
+      STORIX_VIEWER_PASSWORD: ${STORIX_VIEWER_PASSWORD:-storix-local-viewer}
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      node1: {condition: service_healthy}
+      node2: {condition: service_healthy}
+      node3: {condition: service_healthy}
+      node4: {condition: service_healthy}
+    networks: [storage]
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:80"]
+    depends_on:
+      backend: {condition: service_healthy}
+    networks: [storage]
+    restart: unless-stopped
+
+networks:
+  storage: {driver: bridge}
+volumes:
+  metadata:
+  node1-data:
+  node2-data:
+  node3-data:
+  node4-data:

@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS cluster_nodes (
+ id VARCHAR(64) PRIMARY KEY, endpoint VARCHAR(512) NOT NULL UNIQUE,
+ state VARCHAR(24) NOT NULL, heartbeat VARCHAR(40), latency BIGINT NOT NULL DEFAULT 0,
+ capacity BIGINT NOT NULL DEFAULT 0, used_bytes BIGINT NOT NULL DEFAULT 0,
+ failures INTEGER NOT NULL DEFAULT 0, removed BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE TABLE IF NOT EXISTS cluster_policy (id INTEGER PRIMARY KEY, n INTEGER NOT NULL, w INTEGER NOT NULL, r INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS objects (id VARCHAR(36) PRIMARY KEY, current_version BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS object_versions (
+ object_id VARCHAR(36) NOT NULL, version BIGINT NOT NULL, name VARCHAR(512) NOT NULL,
+ content_type VARCHAR(255) NOT NULL, size_bytes BIGINT NOT NULL, checksum VARCHAR(64) NOT NULL,
+ created_at VARCHAR(40) NOT NULL, deleted BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY(object_id, version)
+);
+CREATE TABLE IF NOT EXISTS replicas (
+ object_id VARCHAR(36) NOT NULL, version BIGINT NOT NULL, node_id VARCHAR(64) NOT NULL,
+ state VARCHAR(24) NOT NULL, hint_target VARCHAR(64), verified_at VARCHAR(40), PRIMARY KEY(object_id, version, node_id)
+);
+CREATE TABLE IF NOT EXISTS cluster_events (
+ id VARCHAR(36) PRIMARY KEY, occurred_at VARCHAR(40) NOT NULL, severity VARCHAR(16) NOT NULL,
+ component VARCHAR(40) NOT NULL, node_id VARCHAR(64), object_id VARCHAR(36),
+ event_type VARCHAR(40) NOT NULL, description VARCHAR(2048) NOT NULL, bytes BIGINT NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS events_time_idx ON cluster_events(occurred_at);
+CREATE INDEX IF NOT EXISTS replicas_object_idx ON replicas(object_id,version);

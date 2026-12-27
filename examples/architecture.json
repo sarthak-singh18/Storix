@@ -1,0 +1,10 @@
+{
+  "project": "Storix",
+  "tagline": "Store Anything. Survive Everything.",
+  "engine": "Java 21 / Spring Boot",
+  "placement": {"strategy": "consistent hashing", "virtualNodesPerMember": 64},
+  "defaultPolicy": {"N": 3, "W": 2, "R": 2},
+  "integrity": "SHA-256 on every read and scrub",
+  "metadata": "single authoritative coordinator with optimistic object versions",
+  "recovery": ["read repair", "background scrub", "durable hinted handoff", "verified placement migration"]
+}

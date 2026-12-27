@@ -33,3 +33,6 @@ frontend/dist/
 *.tmp
 *.tsbuildinfo
 scripts/__pycache__/
+.vercel/
+.env.local
+.env.*.local

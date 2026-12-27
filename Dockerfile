@@ -13,5 +13,5 @@ WORKDIR /app
 COPY --from=build /build/target/*.jar /app/storix.jar
 USER storix
 EXPOSE 8080
-HEALTHCHECK --interval=10s --timeout=3s --start-period=45s --retries=5 CMD curl -fsS http://localhost:8080/actuator/health || exit 1
+HEALTHCHECK --interval=10s --timeout=3s --start-period=45s --retries=5 CMD curl -fsS http://127.0.0.1:${PORT:-8080}/actuator/health || exit 1
 ENTRYPOINT ["java","-jar","/app/storix.jar"]

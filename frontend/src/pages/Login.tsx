@@ -4,7 +4,13 @@ import { Link } from 'react-router-dom';
 import { login } from '../api';
 import type { Session } from '../types';
 import { Logo, Spinner } from '../components/UI';
-export default function Login({ onLogin }: { onLogin: (session: Session) => void }) {
+export default function Login({
+  onLogin,
+  showLocalCredentials = false,
+}: {
+  onLogin: (session: Session) => void;
+  showLocalCredentials?: boolean;
+}) {
   const [username, setUsername] = useState('admin'),
     [password, setPassword] = useState(''),
     [error, setError] = useState(''),
@@ -84,15 +90,17 @@ export default function Login({ onLogin }: { onLogin: (session: Session) => void
               )}
             </button>
           </form>
-          <div className="local-note">
-            <span className="status-dot" /> Local development credentials
-            <p>
-              <code>admin</code> / <code>storix-local-admin</code>
-              <br />
-              Read-only: <code>viewer</code> / <code>storix-local-viewer</code>
-            </p>
-            <small>Override these using environment variables before deployment.</small>
-          </div>
+          {showLocalCredentials && (
+            <div className="local-note">
+              <span className="status-dot" /> Local development credentials
+              <p>
+                <code>admin</code> / <code>storix-local-admin</code>
+                <br />
+                Read-only: <code>viewer</code> / <code>storix-local-viewer</code>
+              </p>
+              <small>Override these using environment variables before deployment.</small>
+            </div>
+          )}
         </div>
         <small className="login-footer">Storix · Store Anything. Survive Everything.</small>
       </main>

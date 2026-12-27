@@ -88,6 +88,7 @@ Tests exercise deterministic placement, real on-disk replicas over separate loop
 - [API contracts and examples](API_DOCUMENTATION.md)
 - [Distributed systems decisions](DISTRIBUTED_SYSTEMS.md)
 - [Deployment and configuration](DEPLOYMENT.md)
+- [Vercel domain deployment](VERCEL_DEPLOYMENT.md)
 - [Failure testing and verification](FAILURE_TESTING.md)
 - [Observed verification results and remaining limits](VERIFICATION.md)
 - [In-app field notes](http://localhost:3000/docs)

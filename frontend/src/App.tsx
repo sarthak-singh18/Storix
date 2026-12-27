@@ -37,7 +37,10 @@ export default function App() {
             ) : session?.authenticated ? (
               <Dashboard session={session} setSession={setSession} />
             ) : (
-              <Login onLogin={setSession} />
+              <Login
+                onLogin={setSession}
+                showLocalCredentials={session?.localDevelopment === true}
+              />
             )
           }
         />

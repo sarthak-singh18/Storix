@@ -90,4 +90,10 @@ export type Overview = {
   repairs: number;
   pendingHints: number;
 };
-export type Session = { authenticated: boolean; username: string; role: string; csrfToken: string };
+export type Session = {
+  authenticated: boolean;
+  username: string;
+  role: string;
+  csrfToken: string;
+  localDevelopment?: boolean;
+};

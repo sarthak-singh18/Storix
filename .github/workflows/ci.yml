@@ -18,6 +18,7 @@ jobs:
         with: {node-version: '22', cache: npm, cache-dependency-path: frontend/package-lock.json}
       - run: npm ci
       - run: npm test
+      - run: node --test ../scripts/vercel-config.test.mjs
       - run: npm run build
   compose:
     runs-on: ubuntu-latest

@@ -4,6 +4,8 @@
 
 An observable distributed object store built on the existing **Java 21 / Spring Boot 4.1.2** application. Four independent storage processes persist real files. A Java control plane coordinates consistent hashing, quorum writes and reads, checksum verification, hinted handoff, repair, and safe placement migration. The React console makes those operations visible.
 
+**Live demo:** [storixsarthak.vercel.app](https://storixsarthak.vercel.app/). The Vercel frontend connects to an isolated temporary Java cluster on the owner's computer; API availability requires that computer and its tunnel to remain running. Ask the owner for viewer access. See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for deployment and restart instructions.
+
 ## Run
 
 ```sh

@@ -47,7 +47,22 @@ Observed in the live application:
 - Light and dark themes, a 390×844 mobile layout, and mobile navigation.
 - No browser warning/error logs observed during these checks.
 
-## What was not verified
+## Public deployment verification
+
+The public frontend was deployed to [storixsarthak.vercel.app](https://storixsarthak.vercel.app/) on Vercel. The production deployment reached `READY`. It proxies API requests through a temporary Cloudflare tunnel to a separate four-node Java demo cluster with its own metadata, disks, random production credentials, and sample objects. The normal local development cluster remains separate.
+
+Deployment preparation passed 22 Java tests, 7 frontend tests, 6 deployment-routing tests, and the frontend production build. The production profile rejects default credentials and sets secure session cookies. No administrator credentials or internal cluster token were included in the frontend release or committed to Git.
+
+`python scripts/check-public-site.py` passed against the actual public HTTPS origin:
+
+- Public landing and SPA deep links returned HTML; topology reported four healthy nodes.
+- Internal node routes returned 404, and unauthenticated object access returned 401.
+- Viewer login, fresh CSRF token, checksum-verified downloads, and three-replica response headers succeeded; an administrator-only mutation returned 403.
+- An administrator uploaded a disposable multipart object with three acknowledgements, downloaded the correct bytes, deleted it with an optimistic version condition, and confirmed its tombstone and event history.
+
+Browser verification also confirmed viewer login and the live dashboard with the two seeded objects, four healthy nodes, and complete replication. This temporary backend requires the owner's computer and tunnel to remain running. The Vercel release was uploaded through the deployment API; automatic deployments from GitHub require adding the account's GitHub login connection in Vercel.
+
+## Remaining verification limits
 
 The Docker CLI is installed, but the Docker daemon is unavailable in this environment. **No successful Docker image build, container startup, Nginx container run, or PostgreSQL deployment is claimed.** The complete Compose configuration, Dockerfiles, persistent volumes, health checks, proxy configuration, and CI deployment smoke job are provided. Local multi-process verification uses H2 as the documented metadata equivalent.
 
